@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Família Minecraft 3D — Keren, Pedro, Kezia & Pirata</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" crossorigin="anonymous"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" crossorigin="anonymous"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -1191,6 +1191,31 @@
       function fmt(t) {
         try { return new Date(t).toLocaleString('pt-BR'); } catch (e) { return String(t); }
       }
+      // Pilha compacta: só os primeiros quadros, com a URL reduzida ao
+      // arquivo:linha:coluna, para caber no msg (local e Firebase).
+      function compactStack(stack) {
+        if (!stack) return '';
+        var lines = String(stack).split('\n').map(function (l) { return l.trim(); })
+          .filter(function (l) { return !!l; });
+        // A 1ª linha costuma repetir "NomeDoErro: mensagem" (sem posição).
+        if (lines.length > 1 && !/^at\s/.test(lines[0]) &&
+            lines[0].indexOf('@') === -1 && !/:\d+:\d+/.test(lines[0])) {
+          lines.shift();
+        }
+        return lines.slice(0, 6).map(function (l) {
+          return l.replace(/^at\s+/, '')
+            .replace(/https?:\/\/[^\s)]+\/([^\s\/):]+)/g, '$1');
+        }).join(' <- ').slice(0, 700);
+      }
+      function describeValue(a) {
+        if (a && typeof a === 'object') {
+          var head = ((a.name ? a.name + ': ' : '') + (a.message || '')).slice(0, 140);
+          var st = compactStack(a.stack);
+          if (head || st) return head + (st ? ' | pilha: ' + st : '');
+          try { return JSON.stringify(a).slice(0, 300); } catch (e) { return String(a); }
+        }
+        return String(a);
+      }
       function render() {
         var el = document.getElementById('log-list');
         if (!el) return;
@@ -1218,7 +1243,10 @@
         save();
       }
       function add(level, msg) {
-        entries.push({ t: Date.now(), level: level, msg: String(msg).slice(0, 500), sent: false });
+        // No aparelho guarda até 1200 caracteres (origem + pilha); no
+        // Firebase o msg segue cortado em 280 no flush(), como as regras
+        // da sala aceitam — por isso a origem vem antes da pilha no texto.
+        entries.push({ t: Date.now(), level: level, msg: String(msg).slice(0, 1200), sent: false });
         if (entries.length > 120) entries = entries.slice(-120);
         save(); render(); flush();
       }
@@ -1230,21 +1258,36 @@
       };
       window.__setGameLogPlayer = function (pid) { if (pid) playerId = pid; };
 
+      // capture=true também apanha falha ao carregar recurso (script/img),
+      // que não borbulha até a janela.
       window.addEventListener('error', function (ev) {
-        add('erro', (ev.message || 'Erro desconhecido') +
-          (ev.filename ? ' @ ' + String(ev.filename).split('/').pop() + ':' + ev.lineno : ''));
-      });
+        var target = ev && ev.target;
+        if (target && target !== window && (target.src || target.href)) {
+          add('erro', 'Falha ao carregar recurso: ' + (target.src || target.href));
+          return;
+        }
+        var err = ev && ev.error;
+        var msg = String((ev && ev.message) || (err && err.message) || 'Erro desconhecido')
+          .replace(/^Uncaught\s+/, '');
+        if (err && err.name && String(msg).indexOf(err.name) !== 0) msg = err.name + ': ' + msg;
+        var parts = ['Erro: ' + String(msg).slice(0, 140)];
+        if (ev && ev.filename) {
+          parts.push('fonte: ' + ev.filename + ':' + (ev.lineno || 0) + ':' + (ev.colno || 0));
+        }
+        var st = compactStack(err && err.stack);
+        if (st) parts.push('pilha: ' + st);
+        add('erro', parts.join(' | '));
+      }, true);
       window.addEventListener('unhandledrejection', function (ev) {
-        add('erro', 'Promessa rejeitada: ' + ((ev.reason && ev.reason.message) || ev.reason || 'desconhecido'));
+        add('erro', 'Promessa rejeitada: ' +
+          (ev && ev.reason != null ? describeValue(ev.reason) : 'desconhecido'));
       });
       ['error', 'warn'].forEach(function (k) {
         var orig = console[k];
         console[k] = function () {
           try {
             add(k === 'error' ? 'erro' : 'aviso',
-              Array.prototype.map.call(arguments, function (a) {
-                return (a && a.message) || String(a);
-              }).join(' '));
+              Array.prototype.map.call(arguments, describeValue).join(' '));
           } catch (e) {}
           if (orig) orig.apply(console, arguments);
         };
