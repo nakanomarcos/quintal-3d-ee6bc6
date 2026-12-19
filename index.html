@@ -528,6 +528,26 @@
       border-color: rgba(134, 239, 172, 0.85);
     }
 
+    /* Log do jogo (erros e eventos, no aparelho e no Firebase) */
+    .log-list {
+      margin-top: 10px;
+      max-height: 46vh;
+      overflow-y: auto;
+      text-align: left;
+      font-size: 11.5px;
+      line-height: 1.45;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      padding: 9px 11px;
+      color: rgba(255, 255, 255, 0.88);
+      word-break: break-word;
+    }
+    .log-line { padding: 2px 0; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .log-line:last-child { border-bottom: none; }
+    .log-erro { color: #fca5a5; font-weight: 700; }
+    .log-aviso { color: #fde68a; }
+
     /* Hint badge */
     .hint-toast {
       position: fixed;
@@ -1032,6 +1052,25 @@
     </div>
   </div>
 
+  <!-- Log Modal (erros e eventos) -->
+  <div class="inv-overlay hidden" id="log-overlay">
+    <div class="mp-modal">
+      <div class="inv-header">
+        <div class="inv-title">📋 Log do jogo</div>
+        <button type="button" class="inv-close" id="btn-log-close" title="Fechar">✕</button>
+      </div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.82);line-height:1.4">
+        Erros e eventos deste aparelho, do mais novo para o mais antigo. Os erros também são enviados para a sala online.
+      </div>
+      <div class="log-list" id="log-list">Nenhum registro ainda.</div>
+      <div class="mp-actions">
+        <button type="button" class="mp-btn" id="btn-log-copy">Copiar log</button>
+        <button type="button" class="mp-btn secondary" id="btn-log-clear">Limpar</button>
+      </div>
+      <div class="mp-status" id="log-status"></div>
+    </div>
+  </div>
+
   <!-- Compact Labirinto Minimap -->
   <div class="minimap-wrap hidden" id="minimap-wrap">
     <canvas id="minimap-canvas" width="132" height="132"></canvas>
@@ -1087,6 +1126,10 @@
           <span><span class="mp-badge" id="mp-dot"></span>Sala Online</span>
           <span id="mp-menu-label">Solo</span>
         </button>
+        <button type="button" class="menu-item" id="btn-log-open">
+          <span>📋 Log</span>
+          <span>Erros</span>
+        </button>
         <button type="button" class="menu-item" id="btn-reset">
           <span>Início</span>
           <span>🏠 Voltar</span>
@@ -1131,6 +1174,123 @@
       </button>
     </div>
   </div>
+
+  <script>
+    (function () {
+      'use strict';
+      var KEY = 'familia_game_log_v1';
+      var entries = [];
+      try { entries = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { entries = []; }
+      if (!Array.isArray(entries)) entries = [];
+      var roomRef = null;
+      var playerId = 'sem-personagem';
+
+      function save() {
+        try { localStorage.setItem(KEY, JSON.stringify(entries.slice(-120))); } catch (e) {}
+      }
+      function fmt(t) {
+        try { return new Date(t).toLocaleString('pt-BR'); } catch (e) { return String(t); }
+      }
+      function render() {
+        var el = document.getElementById('log-list');
+        if (!el) return;
+        el.innerHTML = '';
+        if (!entries.length) { el.textContent = 'Nenhum registro ainda.'; return; }
+        entries.slice().reverse().forEach(function (en) {
+          var d = document.createElement('div');
+          d.className = 'log-line log-' + en.level;
+          d.textContent = fmt(en.t) + ' [' + en.level + '] ' + en.msg;
+          el.appendChild(d);
+        });
+      }
+      function flush() {
+        if (!roomRef) return;
+        entries.forEach(function (en) {
+          if (en.sent) return;
+          en.sent = true;
+          try {
+            roomRef.child('logs').push({
+              t: en.t, player: playerId, level: en.level,
+              msg: String(en.msg).slice(0, 280)
+            }).catch(function () { en.sent = false; save(); });
+          } catch (e) { en.sent = false; }
+        });
+        save();
+      }
+      function add(level, msg) {
+        entries.push({ t: Date.now(), level: level, msg: String(msg).slice(0, 500), sent: false });
+        if (entries.length > 120) entries = entries.slice(-120);
+        save(); render(); flush();
+      }
+      window.__gameLog = add;
+      window.__attachGameLog = function (ref, pid) {
+        roomRef = ref;
+        if (pid) playerId = pid;
+        flush();
+      };
+      window.__setGameLogPlayer = function (pid) { if (pid) playerId = pid; };
+
+      window.addEventListener('error', function (ev) {
+        add('erro', (ev.message || 'Erro desconhecido') +
+          (ev.filename ? ' @ ' + String(ev.filename).split('/').pop() + ':' + ev.lineno : ''));
+      });
+      window.addEventListener('unhandledrejection', function (ev) {
+        add('erro', 'Promessa rejeitada: ' + ((ev.reason && ev.reason.message) || ev.reason || 'desconhecido'));
+      });
+      ['error', 'warn'].forEach(function (k) {
+        var orig = console[k];
+        console[k] = function () {
+          try {
+            add(k === 'error' ? 'erro' : 'aviso',
+              Array.prototype.map.call(arguments, function (a) {
+                return (a && a.message) || String(a);
+              }).join(' '));
+          } catch (e) {}
+          if (orig) orig.apply(console, arguments);
+        };
+      });
+
+      var overlay = document.getElementById('log-overlay');
+      var btnOpen = document.getElementById('btn-log-open');
+      var btnClose = document.getElementById('btn-log-close');
+      var btnCopy = document.getElementById('btn-log-copy');
+      var btnClear = document.getElementById('btn-log-clear');
+      var status = document.getElementById('log-status');
+      if (btnOpen && overlay) btnOpen.addEventListener('click', function () {
+        var menu = document.getElementById('settings-menu');
+        if (menu) menu.classList.add('hidden');
+        render();
+        overlay.classList.remove('hidden');
+        overlay.scrollTop = 0;
+      });
+      if (btnClose && overlay) btnClose.addEventListener('click', function () {
+        overlay.classList.add('hidden');
+      });
+      if (overlay) overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) overlay.classList.add('hidden');
+      });
+      if (btnClear) btnClear.addEventListener('click', function () {
+        entries = []; save(); render();
+        if (status) status.textContent = 'Log deste aparelho limpo.';
+      });
+      if (btnCopy) btnCopy.addEventListener('click', function () {
+        var text = entries.map(function (en) {
+          return fmt(en.t) + ' [' + en.level + '] ' + en.msg;
+        }).join('\n') || 'Nenhum registro.';
+        function done() { if (status) status.textContent = 'Log copiado!'; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(function () {
+            if (status) status.textContent = 'Não foi possível copiar automaticamente.';
+          });
+        } else if (status) {
+          status.textContent = 'Copiar não é suportado neste navegador.';
+        }
+      });
+
+      render();
+      add('info', 'Jogo aberto');
+    })();
+  </script>
 
   <script>
     (function () {
@@ -2844,6 +3004,8 @@
           prev.root.position.set(prev.home[0], 0, prev.home[1]);
         }
         activeId = id;
+        if (window.__setGameLogPlayer) window.__setGameLogPlayer(id);
+        if (window.__gameLog) window.__gameLog('info', 'Personagem escolhido: ' + id);
         const c = chars[id];
         pickKeren.classList.toggle('selected', id === 'keren');
         pickPedro.classList.toggle('selected', id === 'pedro');
@@ -3353,6 +3515,12 @@
             hair: currentHair,
             bagOn: pedroBagOn,
             updatedAt: Date.now(),
+          }).catch(() => {
+            const now = Date.now();
+            if (!window.__presLogAt || now - window.__presLogAt > 30000) {
+              window.__presLogAt = now;
+              if (window.__gameLog) window.__gameLog('aviso', 'Falha ao enviar posição para a sala online');
+            }
           });
         } catch (e) {}
       }
@@ -3372,10 +3540,12 @@
         const roomCode = (rawRoom || 'familia-2026').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-');
         if (!dbUrl || !/^https:\/\/[a-z0-9.-]+$/i.test(dbUrl)) {
           setMpUiStatus(false, 'Informe uma URL HTTPS válida do Firebase Realtime Database.');
+          if (window.__gameLog) window.__gameLog('aviso', 'URL do Firebase inválida na Sala Online');
           return;
         }
         if (typeof firebase === 'undefined' || !firebase.database) {
           setMpUiStatus(false, 'Firebase não carregou (verifique sua conexão com a internet).');
+          if (window.__gameLog) window.__gameLog('erro', 'Firebase não carregou (sem internet ou CDN bloqueado)');
           return;
         }
         disconnectMultiplayer();
@@ -3389,6 +3559,7 @@
           mpRoomRef = mpDb.ref('rooms/' + roomCode);
           mpPlayerRef = mpRoomRef.child('players').child(activeId);
           mpPlayerRef.onDisconnect().remove();
+          if (window.__attachGameLog) window.__attachGameLog(mpRoomRef, activeId);
 
           // Listen to all players in the room
           mpRoomRef.child('players').on('value', (snap) => {
@@ -3419,6 +3590,7 @@
             });
           }, () => {
             setMpUiStatus(false, 'Conexão recusada pelo Firebase. Confira a URL e as regras do banco.');
+            if (window.__gameLog) window.__gameLog('erro', 'Conexão recusada pelo Firebase (URL ou regras do banco)');
           });
 
           // Shared Doors sync across all players!
@@ -3457,9 +3629,11 @@
           });
 
           setMpUiStatus(true, `Conectado à sala "${roomCode}"! Os irmãos online aparecem ao vivo.`);
+          if (window.__gameLog) window.__gameLog('info', 'Conectado à sala online');
           pushMyPresence();
         } catch (err) {
           setMpUiStatus(false, 'Não foi possível conectar ao Firebase. Confira a URL e as regras.');
+          if (window.__gameLog) window.__gameLog('erro', 'Falha ao conectar no Firebase: ' + ((err && err.message) || err));
         }
       }
 
@@ -3872,7 +4046,8 @@
             if (addToInventory({ id: it.id, name: it.name, icon: it.icon, desc: it.desc, isKey: it.isKey })) {
               it.collected = true;
               it.group.visible = false;
-              if (mpConnected && mpRoomRef) mpRoomRef.child('items').child(it.id).set(true).catch(() => {});
+              if (window.__gameLog) window.__gameLog('info', 'Item coletado: ' + it.name);
+              if (mpConnected && mpRoomRef) mpRoomRef.child('items').child(it.id).set(true).catch(() => { if (window.__gameLog) window.__gameLog('aviso', 'Falha ao sincronizar item coletado: ' + it.id); });
               sfxButterfly();
               spawnBurst(it.group.position.clone(), it.color, 16);
             } else {
@@ -3895,7 +4070,8 @@
                 door.open = true;
                 door.lock.visible = false;
                 door.obs.maxY = -5; // disable collision cleanly
-                if (mpConnected && mpRoomRef) mpRoomRef.child('doors').child(door.id).set(true).catch(() => {});
+                if (window.__gameLog) window.__gameLog('info', 'Porta aberta: ' + door.id);
+                if (mpConnected && mpRoomRef) mpRoomRef.child('doors').child(door.id).set(true).catch(() => { if (window.__gameLog) window.__gameLog('aviso', 'Falha ao sincronizar porta aberta: ' + door.id); });
                 doorsOpened += 1;
                 maxInvSlots += 2; // +2 inventory slots per unlocked door!
                 renderInventory();
