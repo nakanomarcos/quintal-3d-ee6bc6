@@ -3004,7 +3004,16 @@
           prev.root.position.set(prev.home[0], 0, prev.home[1]);
         }
         activeId = id;
+        joyVec.x = 0; joyVec.y = 0; joyPointerId = null;
+        joyKnob.classList.remove('dragging');
+        joyKnob.style.transform = 'translate3d(0px, 0px, 0px)';
+        Object.keys(keys).forEach((k) => { keys[k] = false; });
         if (window.__setGameLogPlayer) window.__setGameLogPlayer(id);
+        if (!characterChosen && typeof remotePlayers !== 'undefined' && remotePlayers[id]) {
+          showToast('⚠️ Esse personagem já está online em outro celular! Escolham personagens diferentes.', 4200);
+          if (window.__gameLog) window.__gameLog('aviso', 'Personagem escolhido já estava online em outro celular: ' + id);
+        }
+        characterChosen = true;
         if (window.__gameLog) window.__gameLog('info', 'Personagem escolhido: ' + id);
         const c = chars[id];
         pickKeren.classList.toggle('selected', id === 'keren');
@@ -3226,7 +3235,8 @@
       const danceLabel = document.getElementById('dance-label');
       const danceNames = ['Passinho', 'Giro Pop', 'Onda'];
       let danceMode = 0; // 0 = off, 1 = Passinho, 2 = Giro Pop, 3 = Onda
-      let danceTimer = 0;
+      const DANCE_SECONDS = 12;
+      let danceEndsAt = 0;
       let beatTimer = 0;
       let beatStep = 0;
 
@@ -3243,8 +3253,9 @@
         } else {
           btnDance.classList.add('dancing');
           danceLabel.textContent = danceNames[danceMode - 1];
-          danceTimer = 0;
+          danceEndsAt = performance.now() + DANCE_SECONDS * 1000;
           beatTimer = 0;
+          if (window.__gameLog) window.__gameLog('info', 'Dança iniciada: ' + danceNames[danceMode - 1] + ' (' + DANCE_SECONDS + 's)');
           beatStep = 0;
           sfxEmote();
           const p = chars[activeId];
@@ -3330,6 +3341,16 @@
       joyZone.addEventListener('pointerup', endJoy);
       joyZone.addEventListener('pointercancel', endJoy);
       joyZone.addEventListener('lostpointercapture', endJoy);
+      window.addEventListener('pointerup', endJoy);
+      window.addEventListener('pointercancel', endJoy);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) return;
+        joyPointerId = null; joyVec.x = 0; joyVec.y = 0;
+        joyKnob.classList.remove('dragging');
+        joyKnob.style.transform = 'translate3d(0px, 0px, 0px)';
+        camPointerId = null;
+        Object.keys(keys).forEach((k) => { keys[k] = false; });
+      });
       window.addEventListener('blur', () => {
         joyPointerId = null; joyVec.x = 0; joyVec.y = 0;
         joyKnob.classList.remove('dragging');
@@ -3455,6 +3476,9 @@
       let mpRoomRef = null;
       let mpPlayerRef = null;
       let mpSyncTimer = 0;
+      let characterChosen = false;
+      let mpBoundId = null;
+      let mpPresenceWritten = false;
       const remotePlayers = {}; // charId -> latest snapshot from Firebase
 
       function loadMpPrefs() {
@@ -3487,7 +3511,12 @@
 
       function disconnectMultiplayer() {
         try {
-          if (mpPlayerRef) mpPlayerRef.remove().catch(() => {});
+          if (mpPlayerRef) {
+            // Cancela a remoção armada: sem isso, ao desconectar depois,
+            // o Firebase apagaria o nó mesmo se o irmão tiver assumido o personagem
+            mpPlayerRef.onDisconnect().cancel().catch(() => {});
+            if (mpPresenceWritten) mpPlayerRef.remove().catch(() => {});
+          }
           if (mpRoomRef) mpRoomRef.off();
         } catch (e) {}
         mpRoomRef = null;
@@ -3500,8 +3529,9 @@
       }
 
       function pushMyPresence() {
-        if (!mpConnected || !mpPlayerRef) return;
+        if (!mpConnected || !mpPlayerRef || !characterChosen) return;
         const p = chars[activeId];
+        mpPresenceWritten = true;
         try {
           mpPlayerRef.set({
             x: +p.root.position.x.toFixed(2),
@@ -3528,9 +3558,18 @@
       function rebindMyPlayerNode() {
         if (!mpConnected || !mpRoomRef) return;
         try {
-          if (mpPlayerRef) mpPlayerRef.remove().catch(() => {});
+          // Só apaga o nó antigo se fomos nós que escrevemos nele (não apaga o irmão)
+          if (mpPlayerRef) {
+            // Cancela a remoção armada no nó anterior antes de trocar de personagem
+            mpPlayerRef.onDisconnect().cancel().catch(() => {});
+            if (mpPresenceWritten && mpBoundId && mpBoundId !== activeId) {
+              mpPlayerRef.remove().catch(() => {});
+            }
+          }
           mpPlayerRef = mpRoomRef.child('players').child(activeId);
-          mpPlayerRef.onDisconnect().remove();
+          mpBoundId = activeId;
+          mpPresenceWritten = false;
+          if (characterChosen) mpPlayerRef.onDisconnect().remove();
           pushMyPresence();
         } catch (e) {}
       }
@@ -3558,7 +3597,11 @@
           mpDb = firebase.database();
           mpRoomRef = mpDb.ref('rooms/' + roomCode);
           mpPlayerRef = mpRoomRef.child('players').child(activeId);
-          mpPlayerRef.onDisconnect().remove();
+          mpBoundId = activeId;
+          mpPresenceWritten = false;
+          // Só arma a remoção ao desconectar depois da escolha do personagem:
+          // armar no personagem padrão apagaria o irmão que estiver jogando com ele
+          if (characterChosen) mpPlayerRef.onDisconnect().remove();
           if (window.__attachGameLog) window.__attachGameLog(mpRoomRef, activeId);
 
           // Listen to all players in the room
@@ -3568,9 +3611,10 @@
             Object.keys(chars).forEach((cid) => {
               if (cid === activeId) { delete remotePlayers[cid]; return; }
               const data = val[cid];
-              const isFresh = data && (nowTs - (data.updatedAt || 0) < 15000);
+              const isFresh = data && (nowTs - (data.updatedAt || 0) < 120000);
               const nameEl = chars[cid].tagEl.querySelector('.npc-name');
               if (isFresh) {
+                if (!remotePlayers[cid] && window.__gameLog) window.__gameLog('info', 'Jogador online apareceu: ' + cid);
                 remotePlayers[cid] = data;
                 if (nameEl) nameEl.classList.add('is-online');
                 // Sync Keren outfit/hair & Pedro backpack visually for remote players
@@ -3584,6 +3628,7 @@
                   pFrontMat.needsUpdate = true;
                 }
               } else {
+                if (remotePlayers[cid] && window.__gameLog) window.__gameLog('info', 'Jogador online sumiu: ' + cid);
                 delete remotePlayers[cid];
                 if (nameEl) nameEl.classList.remove('is-online');
               }
@@ -3802,16 +3847,15 @@
         elapsed += dt;
 
         if (danceMode > 0) {
-          danceTimer += dt;
           beatTimer -= dt;
           if (beatTimer <= 0) {
             sfxBeat(beatStep++);
             beatTimer = 0.34;
           }
-          // Auto-stop dance after 6 seconds so characters never dance forever!
-          if (danceTimer >= 6.0) {
+          // Para sozinha em 12s pelo relógio real, mesmo com o jogo lento no aparelho
+          if (performance.now() >= danceEndsAt) {
             danceMode = 0;
-            danceTimer = 0;
+            if (window.__gameLog) window.__gameLog('info', 'Dança parou sozinha (' + DANCE_SECONDS + 's)');
             btnDance.classList.remove('dancing');
             danceLabel.textContent = 'Dança';
             Object.values(chars).forEach((c) => {
@@ -3823,6 +3867,7 @@
         const player = chars[activeId];
 
         // 1. Player Movement (Joystick + Keyboard)
+        if (joyPointerId === null && (joyVec.x !== 0 || joyVec.y !== 0)) { joyVec.x = 0; joyVec.y = 0; }
         let inputX = joyVec.x, inputY = joyVec.y;
         if (keys['KeyA'] || keys['ArrowLeft']) inputX -= 1;
         if (keys['KeyD'] || keys['ArrowRight']) inputX += 1;
