@@ -1011,43 +1011,137 @@
       }
     }
 
-    /* ===== Versão 2.0 Mansão ===== */
+    /* ===== Versão 2.1 — mapa no canto, osso novo, visual unificado ===== */
     .hidden{display:none!important}
     #log-overlay{z-index:70}
-    .settings-menu{max-height:min(72vh,560px);overflow-y:auto}
-    .phase-pill{cursor:default;min-width:104px;justify-content:center;background:rgba(20,24,36,.68)}
-    .phase-track{width:42px;height:5px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}
-    .phase-fill{display:block;height:100%;width:0;background:#fde68a;border-radius:99px}
-    .inv-modal{max-width:520px;max-height:92vh;overflow-y:auto}
-    .inv-grid{grid-template-columns:repeat(6,1fr)}
-    .inv-slot{position:relative;min-height:64px;font:inherit;color:#fff}
-    .inv-slot .slot-icon{font-size:23px}
-    .slot-qty{position:absolute;right:5px;bottom:4px;background:#f59e0b;color:#fff;border-radius:99px;padding:1px 6px;font-size:10px;font-weight:900}
-    .inv-action{flex:0 0 auto;border:0;border-radius:10px;padding:8px 10px;background:#16a34a;color:#fff;font-weight:900;cursor:pointer}
+    .settings-menu{max-height:min(72dvh,560px);overflow-y:auto}
+    .hud-top{z-index:26} /* menu de Configurações acima do mapa aberto */
+    .menu-item{min-height:42px;border-radius:12px}
+    .joystick-zone{bottom:max(22px,calc(env(safe-area-inset-bottom,0px) + var(--bottom-padding,0px)))}
+    .actions-zone{bottom:max(24px,calc(env(safe-area-inset-bottom,0px) + var(--bottom-padding,0px)))}
+    .hint-toast{top:max(112px,calc(env(safe-area-inset-top,0px) + 104px));left:max(12px,env(safe-area-inset-left,0px));transform:none;max-width:min(420px,calc(100vw - 176px));text-align:left}
+
+    /* Indicador de dia/noite: cor muda com o período, toque mostra o tempo */
+    .phase-pill{cursor:pointer;min-width:118px;justify-content:center;background:rgba(20,24,36,.68)}
+    .phase-track{width:38px;height:6px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden;flex:0 0 auto}
+    .phase-fill{display:block;height:100%;width:0;background:#fde68a;border-radius:99px;transition:width .3s linear}
+    .phase-pill.phase-dia{background:rgba(2,132,199,.58);border-color:rgba(125,211,252,.85)}
+    .phase-pill.phase-dia .phase-fill{background:#fde047}
+    .phase-pill.phase-tarde{background:rgba(194,65,12,.62);border-color:rgba(253,186,116,.9)}
+    .phase-pill.phase-tarde .phase-fill{background:#fdba74}
+    .phase-pill.phase-noite{background:rgba(30,27,75,.82);border-color:rgba(165,180,252,.9)}
+    .phase-pill.phase-noite .phase-fill{background:#a5b4fc}
+    .phase-pill.phase-amanhecer{background:rgba(190,24,93,.58);border-color:rgba(249,168,212,.9)}
+    .phase-pill.phase-amanhecer .phase-fill{background:#f9a8d4}
+
+    /* Painéis (mochila, closet, desenvolvedor, novidades) no mesmo padrão */
+    .inv-overlay{padding:max(14px,env(safe-area-inset-top,0px)) 14px max(14px,calc(env(safe-area-inset-bottom,0px) + var(--bottom-padding,0px)))}
+    .inv-modal,.panel-modal,.mp-modal{background:linear-gradient(180deg,rgba(31,39,60,.97),rgba(17,23,39,.97));border:2px solid rgba(255,255,255,.24);border-radius:24px;padding:18px;color:#fff;box-shadow:0 22px 50px rgba(0,0,0,.5)}
+    .inv-modal{width:100%;max-width:520px;max-height:92dvh;overflow-y:auto;border-color:rgba(251,191,36,.62)}
+    .panel-modal{width:100%;max-width:460px;max-height:92dvh;overflow-y:auto}
+    .panel-closet{border-color:rgba(244,114,182,.68)}
+    .panel-closet .inv-title{color:#fbcfe8}
+    .panel-dev{border-color:rgba(56,189,248,.62)}
+    .panel-dev .inv-title{color:#bae6fd}
+    .panel-news{border-color:rgba(251,191,36,.62)}
+    .panel-news .inv-title{color:#fde68a}
+    .inv-title{font-size:18px;font-weight:900;letter-spacing:.2px}
+    .inv-close{width:36px;height:36px;border-radius:12px;flex:0 0 auto}
+    .inv-close:active{transform:scale(.92)}
+    .panel-sub{font-size:12.5px;line-height:1.45;color:rgba(255,255,255,.84)}
+    .panel-modal input{-webkit-user-select:text;user-select:text;touch-action:manipulation;min-height:48px;font-size:16px;border-radius:12px}
+    .mp-btn{min-height:48px;border-radius:13px;font:inherit}
+
+    /* Mochila */
+    .inv-meta{display:inline-flex;align-items:center;gap:5px;margin-top:4px;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.38);padding:3px 10px;border-radius:999px;color:#fde68a}
+    .bone-ico{display:inline-flex}
+    .bone-ico svg{width:20px;height:20px;display:block}
+    .inv-grid{grid-template-columns:repeat(6,1fr);gap:8px}
+    .inv-slot{position:relative;min-height:68px;font:inherit;color:#fff;border-radius:16px;background:rgba(255,255,255,.055);border:2px solid rgba(255,255,255,.14)}
+    .inv-slot.filled{background:linear-gradient(180deg,rgba(251,191,36,.2),rgba(251,191,36,.07));border-color:rgba(251,191,36,.52)}
+    .inv-slot.selected{border-color:#fde047;background:linear-gradient(180deg,rgba(251,191,36,.34),rgba(251,191,36,.14));box-shadow:0 0 0 2px rgba(253,224,71,.45),0 6px 14px rgba(0,0,0,.32);transform:translateY(-1px)}
+    .inv-slot.empty{border-style:dashed;border-color:rgba(255,255,255,.13);background:rgba(255,255,255,.025);cursor:default}
+    .inv-slot .slot-icon{font-size:24px;line-height:1;display:flex;align-items:center;justify-content:center;min-height:38px}
+    .slot-icon svg{width:40px;height:40px;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+    .inv-slot .slot-name{font-size:10.5px}
+    .slot-qty{position:absolute;right:5px;top:5px;background:#fbbf24;color:#451a03;border-radius:99px;padding:1px 7px;font-size:10.5px;font-weight:900}
+    .inv-detail{min-height:52px;border-radius:14px;background:rgba(10,15,28,.55);border:1px solid rgba(255,255,255,.14);padding:9px 12px}
+    #inv-detail{display:flex;align-items:center;gap:9px}
+    #inv-detail svg{width:30px;height:30px;flex:0 0 auto}
+    #inv-detail span{flex:1}
+    .inv-action{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;border:0;border-radius:12px;padding:11px 14px;min-height:46px;background:linear-gradient(180deg,#22c55e,#15803d);color:#fff;font:inherit;font-weight:900;cursor:pointer;box-shadow:0 6px 16px rgba(21,128,61,.45)}
+    .inv-action svg{width:27px;height:27px}
+    .inv-action:active{transform:scale(.96)}
     .inv-action.hidden{display:none}
-    .minimap-wrap{top:50%;right:auto;left:50%;transform:translate(-50%,-50%);padding:10px;border-radius:20px;z-index:58}
-    .minimap-wrap.hidden{transform:translate(-50%,-50%) scale(.94)}
-    #minimap-canvas{width:min(76vw,330px);height:min(76vw,330px)}
-    .map-head{display:flex;align-items:center;justify-content:space-between;color:#fff;font-weight:900;margin-bottom:7px}
-    .map-close{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;border-radius:9px;width:30px;height:30px;font-weight:900;cursor:pointer}
-    .panel-modal{width:100%;max-width:460px;max-height:92vh;overflow-y:auto;background:rgba(20,26,42,.96);border:2px solid rgba(253,224,71,.55);border-radius:22px;padding:18px 16px;color:#fff;box-shadow:0 20px 48px rgba(0,0,0,.5)}
-    .panel-sub{font-size:12.5px;line-height:1.45;color:rgba(255,255,255,.82)}
-    .custom-row{margin-top:14px}
-    .custom-row h3,.news-version h3{margin:0 0 8px;font-size:14px;color:#fde68a}
-    .custom-options{display:flex;flex-wrap:wrap;gap:7px}
-    .custom-btn,.dev-tool{border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.09);color:#fff;border-radius:11px;padding:9px 11px;font-weight:800;cursor:pointer;touch-action:manipulation}
-    .custom-btn.selected{background:#db2777;border-color:#fbcfe8}
-    .custom-locked{margin-top:12px;padding:11px;border-radius:12px;background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.55);font-size:13px;line-height:1.45}
-    .dev-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-    .dev-tool.wide{grid-column:1/-1}
+
+    /* Mapa: pequeno e semitransparente no canto — dá para jogar com ele aberto.
+       Toque amplia (ancorado no canto), toque de novo volta ao tamanho pequeno,
+       e o ✕ fecha. Nunca cobre o joystick (baixo-esquerda) nem os botões. */
+    .minimap-wrap{top:max(64px,calc(env(safe-area-inset-top,0px) + 56px));right:max(10px,env(safe-area-inset-right,0px));left:auto;transform:none;padding:7px 7px 6px;border-radius:18px;z-index:24;background:rgba(17,26,20,.72);border:2px solid rgba(255,255,255,.55);box-shadow:0 10px 26px rgba(0,0,0,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:pointer;touch-action:manipulation;transition:opacity .18s ease,transform .18s ease,visibility .18s ease}
+    .minimap-wrap.hidden{display:none;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-6px) scale(.96)}
+    #minimap-canvas{width:128px;height:128px;border-radius:12px;background:#e7d7ae;opacity:.97}
+    .minimap-wrap.expanded #minimap-canvas{width:min(82vw,340px,46dvh);height:min(82vw,340px,46dvh)}
+    .map-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff;font-weight:900;font-size:12.5px;margin:0 0 6px;width:128px}
+    .minimap-wrap.expanded .map-head{width:min(82vw,340px,46dvh)}
+    .map-title{display:inline-flex;align-items:center;gap:5px}
+    .map-hint{color:#fde68a;font-weight:800}
+    .map-close{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;border-radius:9px;width:28px;height:28px;font-weight:900;cursor:pointer;flex:0 0 auto}
+    .map-close:active{transform:scale(.92)}
+    .minimap-caption{font-size:9.5px;font-weight:700;color:rgba(255,255,255,.9);text-align:center;margin-top:6px;line-height:1.5;width:128px}
+    .legend-full{display:none}
+    .minimap-wrap.expanded .legend-full{display:block}
+    .minimap-wrap.expanded .legend-short{display:none}
+    .minimap-wrap.expanded .minimap-caption{width:min(82vw,340px,46dvh);font-size:11px}
+    .legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 3px 0 7px;vertical-align:-1px;border:1.5px solid #fff}
+    .legend-dot:first-child{margin-left:0}
+
+    /* Closet, desenvolvedor e novidades */
+    .custom-row{margin-top:16px}
+    .custom-row h3,.news-version h3{margin:0 0 8px;font-size:14.5px;font-weight:900;color:#fff}
+    .custom-options{display:flex;flex-wrap:wrap;gap:8px}
+    .custom-btn,.dev-tool{border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:10px 14px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;touch-action:manipulation;min-height:42px;display:inline-flex;align-items:center;gap:7px;justify-content:center}
+    .custom-btn:active,.dev-tool:active{transform:scale(.96)}
+    .custom-btn.selected{background:linear-gradient(180deg,#ec4899,#be185d);border-color:#fbcfe8;box-shadow:0 4px 12px rgba(219,39,119,.42)}
+    .custom-locked{margin-top:12px;padding:12px;border-radius:14px;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.55);font-size:13px;line-height:1.45}
+    .dev-tools{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+    .dev-tool{border-radius:14px;min-height:48px}
+    .dev-tool.wide{grid-column:1/-1;background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.52)}
+    .dev-tool[data-dev-phase="0"]{background:rgba(245,158,11,.18);border-color:rgba(251,191,36,.55)}
+    .dev-tool[data-dev-phase="1"]{background:rgba(249,115,22,.18);border-color:rgba(253,186,116,.55)}
+    .dev-tool[data-dev-phase="2"]{background:rgba(99,102,241,.26);border-color:rgba(165,180,252,.6)}
+    .dev-tool[data-dev-phase="3"]{background:rgba(236,72,153,.18);border-color:rgba(249,168,212,.55)}
+    #dev-give-bones{background:rgba(251,191,36,.16);border-color:rgba(251,191,36,.58)}
+    #dev-give-bones svg{width:29px;height:29px}
     .password-error{min-height:18px;color:#fca5a5;font-size:12px;font-weight:800;margin-top:7px}
     .shake{animation:devShake .32s ease}
     @keyframes devShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-    .news-version{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+    .news-version{padding:14px 0;border-bottom:1px solid rgba(255,255,255,.12)}
     .news-version:last-child{border-bottom:0}
-    .news-version ul{margin:0;padding-left:19px;font-size:13px;line-height:1.5;color:rgba(255,255,255,.88)}
-    .panel-modal input{-webkit-user-select:text;user-select:text;touch-action:manipulation}
-    @media(max-width:560px){.inv-grid{grid-template-columns:repeat(4,1fr)}.phase-pill{min-width:92px;padding:7px 9px}.phase-track{display:none}.hud-top{gap:5px}.pill{font-size:12px;padding:7px 9px}}
+    .news-version h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .news-badge{background:#f59e0b;color:#451a03;font-size:10.5px;font-weight:900;padding:2px 9px;border-radius:999px}
+    .news-version ul{margin:0;padding-left:19px;font-size:13px;line-height:1.55;color:rgba(255,255,255,.88)}
+
+    /* Botão do Pirata: à noite vira o botão de entregar o osso, com a contagem */
+    .btn-pet{position:relative}
+    .btn-pet svg{width:31px;height:31px;display:block}
+    .btn-pet.wolf{background:linear-gradient(145deg,rgba(245,158,11,.96),rgba(180,83,9,.96));border-color:rgba(253,224,71,.92)}
+    .pet-badge{position:absolute;top:-7px;right:-7px;min-width:21px;height:21px;padding:0 5px;border-radius:999px;background:#fde047;color:#451a03;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+    .pet-badge.hidden{display:none}
+
+    @media(max-width:560px){.inv-grid{grid-template-columns:repeat(4,1fr)}.phase-pill{min-width:0;padding:7px 9px}.phase-track{width:30px}.hud-top{gap:5px}.pill{font-size:12px;padding:7px 9px}}
+    @media(max-height:500px){
+      .minimap-wrap{top:max(54px,calc(env(safe-area-inset-top,0px) + 46px))}
+      #minimap-canvas{width:96px;height:96px}
+      .minimap-caption{display:none}
+      .map-head{width:96px}
+      .minimap-wrap.expanded .map-head{width:min(70vw,300px,58dvh)}
+      .minimap-wrap.expanded .minimap-caption{display:block;width:min(70vw,300px,58dvh)}
+      /* Em paisagem o mapa ampliado vai para o centro do topo: assim ele
+         cresce sem cobrir o joystick (esquerda) nem os botões (direita). */
+      .minimap-wrap.expanded{top:max(10px,env(safe-area-inset-top,0px));right:auto;left:50%;transform:translateX(-50%)}
+      .minimap-wrap.expanded #minimap-canvas{width:min(70vw,300px,58dvh);height:min(70vw,300px,58dvh)}
+      .hint-toast{display:none}
+    }
   </style>
 </head>
 
@@ -1180,7 +1274,7 @@
 
   <!-- Personalização (só dentro do closet) -->
   <div class="inv-overlay hidden" id="custom-overlay">
-    <div class="panel-modal">
+    <div class="panel-modal panel-closet">
       <div class="inv-header">
         <div class="inv-title">🪞 Closet de Personalização</div>
         <button type="button" class="inv-close" id="btn-custom-close" title="Fechar">✕</button>
@@ -1193,7 +1287,7 @@
 
   <!-- Área do desenvolvedor (senha) -->
   <div class="inv-overlay hidden" id="dev-overlay">
-    <div class="panel-modal" id="dev-modal">
+    <div class="panel-modal panel-dev" id="dev-modal">
       <div class="inv-header">
         <div class="inv-title">🛠️ Área do desenvolvedor</div>
         <button type="button" class="inv-close" id="btn-dev-close" title="Fechar">✕</button>
@@ -1215,7 +1309,7 @@
           <button type="button" class="dev-tool" data-dev-phase="1">🌅 Ir para a tarde</button>
           <button type="button" class="dev-tool" data-dev-phase="2">🌙 Ir para a noite</button>
           <button type="button" class="dev-tool" data-dev-phase="3">🌄 Ir para o amanhecer</button>
-          <button type="button" class="dev-tool" id="dev-give-bones">🦴 Dar 3 ossos</button>
+          <button type="button" class="dev-tool" id="dev-give-bones"><svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-32 50 50)"><path d="M41.6 41 L58.4 41 A12 12 0 1 1 70 50 A12 12 0 1 1 58.4 59 L41.6 59 A12 12 0 1 1 30 50 A12 12 0 1 1 41.6 41 Z" fill="#fff7e6" stroke="#8a5a13" stroke-width="5" stroke-linejoin="round"/><path d="M43 46.5 L57 46.5" stroke="#e3c88f" stroke-width="4" stroke-linecap="round" fill="none"/></g></svg><span>Dar 3 ossos</span></button>
           <button type="button" class="dev-tool" id="dev-teleport-closet">🪞 Ir ao closet</button>
           <button type="button" class="dev-tool" id="dev-teleport-garden">⛲ Ir ao jardim</button>
           <button type="button" class="dev-tool" id="dev-teleport-exit">⭐ Ir à saída</button>
@@ -1226,13 +1320,22 @@
 
   <!-- Novidades e versões -->
   <div class="inv-overlay hidden" id="news-overlay">
-    <div class="panel-modal">
+    <div class="panel-modal panel-news">
       <div class="inv-header">
         <div class="inv-title">✨ Novidades e versões</div>
         <button type="button" class="inv-close" id="btn-news-close" title="Fechar">✕</button>
       </div>
       <div class="news-version">
-        <h3>Versão 2.0 — Mansão (atual)</h3>
+        <h3>Versão 2.1 — Mapa no canto e visual novo <span class="news-badge">atual</span></h3>
+        <ul>
+          <li>Mapa pequeno e semitransparente no canto da tela: dá para andar com ele aberto. Toque nele para ampliar, toque de novo para diminuir e no ✕ para fechar.</li>
+          <li>Mapa legível: paredes grossas, você como ponto rosa com seta, entrada, saída, jardim, bilhar e closet marcados.</li>
+          <li>Osso redesenhado com forma de osso de verdade — na mochila, no botão de entregar e espalhado pela mansão.</li>
+          <li>Mochila, closet, botões novos, indicador de dia/noite e área do desenvolvedor no mesmo padrão visual do jogo.</li>
+        </ul>
+      </div>
+      <div class="news-version">
+        <h3>Versão 2.0 — Mansão</h3>
         <ul>
           <li>Mansão refeita como a foto: entrada no canto superior esquerdo, saída embaixo no centro, jardim com fonte e sala de bilhar.</li>
           <li>Cômodos quadrados de verdade, ligados por corredores, com escadas, desníveis e móveis para subir em cima.</li>
@@ -1268,11 +1371,16 @@
     </div>
   </div>
 
-  <!-- Mapa: só abre pelo item da mochila -->
-  <div class="minimap-wrap hidden" id="minimap-wrap">
-    <div class="map-head"><span>🗺️ Mapa da mansão</span><button type="button" class="map-close" id="btn-map-close" title="Fechar mapa">✕</button></div>
-    <canvas id="minimap-canvas" width="330" height="330"></canvas>
-    <div class="minimap-caption">Entrada no canto superior esquerdo • Saída embaixo no centro</div>
+  <!-- Mapa: pequeno no canto, só abre pelo item da mochila.
+       Toque amplia/diminui; o ✕ fecha. Dá para jogar com ele aberto. -->
+  <div class="minimap-wrap hidden" id="minimap-wrap" title="Toque para ampliar ou diminuir o mapa">
+    <div class="map-head"><span class="map-title">🗺️ Mapa</span><button type="button" class="map-close" id="btn-map-close" title="Fechar mapa">✕</button></div>
+    <canvas id="minimap-canvas" width="660" height="660"></canvas>
+    <div class="minimap-caption">
+      <div class="map-hint" id="map-expand-hint">toque no mapa para ampliar</div>
+      <div class="legend-short"><span class="legend-dot" style="background:#e879f9"></span>você<span class="legend-dot" style="background:#16a34a"></span>entrada<span class="legend-dot" style="background:#f59e0b"></span>saída</div>
+      <div class="legend-full"><span class="legend-dot" style="background:#e879f9"></span>você<span class="legend-dot" style="background:#16a34a"></span>entrada<span class="legend-dot" style="background:#f59e0b"></span>saída<span class="legend-dot" style="background:#0284c7"></span>jardim<span class="legend-dot" style="background:#111827"></span>bilhar<span class="legend-dot" style="background:#be185d"></span>closet</div>
+    </div>
   </div>
 
   <!-- Clean, Uncluttered Top Controls -->
@@ -1290,7 +1398,7 @@
         <span>🦋</span>
         <span class="count-val" id="butterfly-count">0</span>
       </div>
-      <div class="pill phase-pill" id="phase-pill" title="Período do dia">
+      <div class="pill phase-pill phase-dia" id="phase-pill" title="Período do dia — toque para ver quanto falta">
         <span id="phase-label">☀️ Dia</span>
         <span class="phase-track"><span class="phase-fill" id="phase-fill"></span></span>
       </div>
@@ -1321,7 +1429,7 @@
         </button>
         <button type="button" class="menu-item" id="btn-novidades">
           <span>✨ Novidades e versões</span>
-          <span>2.0</span>
+          <span>2.1</span>
         </button>
         <button type="button" class="menu-item" id="btn-dev-open">
           <span>🛠️ Área do desenvolvedor</span>
@@ -1335,7 +1443,7 @@
     </div>
   </div>
 
-  <div class="hint-toast" id="hint-toast">Pegue a 🔑 chave na entrada, abra a mochila para ver o mapa e atravesse a mansão até a saída!
+  <div class="hint-toast" id="hint-toast">Pegue a 🔑 chave na entrada e atravesse a mansão até a saída! O mapa fica na mochila 🎒
   </div>
   <div class="emote-banner" id="emote-banner">✌️ Think positive! ✨</div>
 
@@ -1356,7 +1464,7 @@
   <div class="actions-zone">
     <div class="actions-row">
       <button type="button" class="action-btn btn-mini btn-pet" id="btn-pet"
-        title="Chamar / fazer carinho no Pirata"><span id="pet-icon">🐾</span></button>
+        title="Chamar / fazer carinho no Pirata"><span id="pet-icon">🐾</span><span class="pet-badge hidden" id="pet-badge">×0</span></button>
       <button type="button" class="action-btn btn-dance" id="btn-dance" title="Dancinhas TikTok (Tecla T)">
         <span class="emoji">💃</span>
         <span id="dance-label">Dança</span>
@@ -3115,11 +3223,32 @@
         const bone = inventoryOf(id).find((it) => it.id === 'bone');
         return bone ? (bone.qty || 1) : 0;
       }
+      // Osso e mapa desenhados (silhueta reconhecível em qualquer tamanho,
+      // sem depender do emoji do aparelho).
+      const BONE_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-32 50 50)"><path d="M41.6 41 L58.4 41 A12 12 0 1 1 70 50 A12 12 0 1 1 58.4 59 L41.6 59 A12 12 0 1 1 30 50 A12 12 0 1 1 41.6 41 Z" fill="#fff7e6" stroke="#8a5a13" stroke-width="5" stroke-linejoin="round"/><path d="M43 46.5 L57 46.5" stroke="#e3c88f" stroke-width="4" stroke-linecap="round" fill="none"/></g></svg>';
+      const MAP_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 26 L38 18 L62 26 L86 18 L86 74 L62 82 L38 74 L14 82 Z" fill="#fef3c7" stroke="#92600f" stroke-width="5" stroke-linejoin="round"/><path d="M38 18 L38 74 M62 26 L62 82" stroke="#d6a94e" stroke-width="4" fill="none"/><path d="M25 65 C37 52 45 59 54 45 C60 36 66 37 72 33" fill="none" stroke="#16a34a" stroke-width="6" stroke-linecap="round" stroke-dasharray="0.1 10"/><circle cx="25" cy="65" r="6.5" fill="#ef4444" stroke="#ffffff" stroke-width="3"/><path d="M74 22 L76.6 29.4 L84.4 29.6 L78.2 34.3 L80.4 41.8 L74 37.4 L67.6 41.8 L69.8 34.3 L63.6 29.6 L71.4 29.4 Z" fill="#f59e0b" stroke="#92600f" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+      function escHtml(v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+      function itemIconHtml(item) {
+        if (item.id === 'bone') return BONE_SVG;
+        if (item.action === 'map') return MAP_SVG;
+        return escHtml(item.icon || '🎁');
+      }
+      function showItemDetail(item) {
+        invDetail.innerHTML = itemIconHtml(item) + '<span>' + escHtml(item.name) +
+          ((item.qty || 1) > 1 ? ' ×' + item.qty : '') + ' — ' + escHtml(item.desc) + '</span>';
+        if (item.action === 'map') { invAction.innerHTML = MAP_SVG + '<span>Abrir mapa</span>'; invAction.classList.remove('hidden'); }
+        else if (item.id === 'bone') { invAction.innerHTML = BONE_SVG + '<span>Entregar ao Pirata</span>'; invAction.classList.remove('hidden'); }
+        else invAction.classList.add('hidden');
+      }
       function renderInventory() {
         const items = inventoryOf(activeId);
+        const bones = boneCount(activeId);
         invBadge.textContent = usedSlots(activeId) + '/' + MAX_INV_SLOTS;
         invTitle.textContent = '🎒 Mochila de ' + CHAR_NAMES[activeId].split(' ')[0];
-        invSlotsMeta.textContent = usedSlots(activeId) + ' de ' + MAX_INV_SLOTS + ' espaços • 🦴 ' + boneCount(activeId) + ' osso(s)';
+        invSlotsMeta.innerHTML = usedSlots(activeId) + ' de ' + MAX_INV_SLOTS +
+          ' espaços · <span class="bone-ico">' + BONE_SVG + '</span> ' + bones + (bones === 1 ? ' osso' : ' ossos');
         doorProgressEl.textContent = 'Portas abertas: ' + doorsOpened + '/3 • O mapa fica guardado nesta mochila.';
         invGrid.innerHTML = '';
         for (let i = 0; i < MAX_INV_SLOTS; i++) {
@@ -3127,28 +3256,31 @@
           slot.type = 'button';
           if (i < items.length) {
             const item = items[i];
-            slot.className = 'inv-slot filled';
-            slot.innerHTML = '<div class="slot-icon">' + item.icon + '</div><div class="slot-name">' + item.name + '</div>' +
+            slot.className = 'inv-slot filled' + (selectedItem && selectedItem.id === item.id ? ' selected' : '');
+            slot.setAttribute('aria-label', item.name);
+            slot.innerHTML = '<div class="slot-icon">' + itemIconHtml(item) + '</div><div class="slot-name">' + escHtml(item.name) + '</div>' +
               ((item.qty || 1) > 1 ? '<span class="slot-qty">×' + item.qty + '</span>' : '');
             slot.addEventListener('click', () => {
               ensureAudio(); sfxClick();
               selectedItem = item;
-              invDetail.textContent = item.icon + ' ' + item.name + ((item.qty || 1) > 1 ? ' ×' + item.qty : '') + ' — ' + item.desc;
-              if (item.action === 'map') { invAction.textContent = 'Abrir mapa'; invAction.classList.remove('hidden'); }
-              else if (item.id === 'bone') { invAction.textContent = 'Entregar ao Pirata'; invAction.classList.remove('hidden'); }
-              else invAction.classList.add('hidden');
+              invGrid.querySelectorAll('.inv-slot.selected').forEach((el) => el.classList.remove('selected'));
+              slot.classList.add('selected');
+              showItemDetail(item);
             });
           } else {
-            slot.className = 'inv-slot';
-            slot.innerHTML = '<div class="slot-icon" style="opacity:0.25">•</div><div class="slot-name" style="opacity:0.45">Vazio</div>';
+            slot.className = 'inv-slot empty';
+            slot.setAttribute('aria-label', 'Espaço vazio');
+            slot.innerHTML = '<div class="slot-icon" style="opacity:0.28">·</div>';
             slot.addEventListener('click', () => {
               selectedItem = null;
+              invGrid.querySelectorAll('.inv-slot.selected').forEach((el) => el.classList.remove('selected'));
               invDetail.textContent = 'Espaço livre na mochila de ' + CHAR_NAMES[activeId].split(' ')[0] + '.';
               invAction.classList.add('hidden');
             });
           }
           invGrid.appendChild(slot);
         }
+        if (window.__updatePetButton) window.__updatePetButton();
       }
       invAction.addEventListener('click', () => {
         if (!selectedItem) return;
@@ -3157,7 +3289,13 @@
           if (window.__openMapFromBackpack) window.__openMapFromBackpack();
         } else if (selectedItem.id === 'bone') {
           if (window.__deliverBone && window.__deliverBone()) {
-            if (boneCount(activeId) <= 0) { selectedItem = null; invAction.classList.add('hidden'); }
+            if (boneCount(activeId) <= 0) {
+              selectedItem = null;
+              invAction.classList.add('hidden');
+              invDetail.textContent = 'Osso entregue! Procure mais ossinhos pela mansão.';
+            } else {
+              showItemDetail(selectedItem);
+            }
             renderInventory();
           }
         }
@@ -3234,11 +3372,35 @@
           const teeth = new THREE.Mesh(blockGeo(0.16, 0.1, 0.08), mat); teeth.position.set(0.08, -0.16, 0);
           g.add(ring, shaft, teeth);
         } else if (def.id === 'bone' || String(def.id).indexOf('bone_') === 0) {
-          const bar = new THREE.Mesh(blockGeo(0.52, 0.13, 0.13), mat); bar.rotation.z = 0.5; g.add(bar);
-          [[-0.24, -0.13], [-0.24, 0.02], [0.24, 0.13], [0.24, -0.02]].forEach(([bx, by]) => {
-            const knob = new THREE.Mesh(blockGeo(0.17, 0.17, 0.17), mat);
-            knob.position.set(bx, by, 0); g.add(knob);
+          // Osso de verdade: haste cilíndrica com duas bolotas em cada
+          // ponta e contorno marrom, reconhecível só pela silhueta.
+          const boneMat = new THREE.MeshLambertMaterial({ color: '#fff6e0', emissive: '#a97c50', emissiveIntensity: 0.28 });
+          const outlineMat = new THREE.MeshBasicMaterial({ color: '#5b4326', side: THREE.BackSide });
+          const bone = new THREE.Group();
+          const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.66, 10), boneMat);
+          shaft.rotation.z = Math.PI / 2;
+          bone.add(shaft);
+          [[-0.36, 0.13], [-0.36, -0.13], [0.36, 0.13], [0.36, -0.13]].forEach(([bx, by]) => {
+            const knob = new THREE.Mesh(new THREE.SphereGeometry(0.165, 12, 10), boneMat);
+            knob.position.set(bx, by, 0);
+            bone.add(knob);
           });
+          bone.children.slice().forEach((m) => {
+            const outline = new THREE.Mesh(m.geometry, outlineMat);
+            outline.position.copy(m.position);
+            outline.rotation.copy(m.rotation);
+            outline.scale.setScalar(1.16);
+            bone.add(outline);
+          });
+          bone.rotation.z = 0.55;
+          g.add(bone);
+          const ring = new THREE.Mesh(
+            new THREE.TorusGeometry(0.42, 0.035, 8, 28),
+            new THREE.MeshBasicMaterial({ color: '#fbbf24', transparent: true, opacity: 0.75 })
+          );
+          ring.rotation.x = Math.PI / 2;
+          ring.position.y = -0.58;
+          g.add(ring);
         } else {
           const box = new THREE.Mesh(blockGeo(0.38, 0.38, 0.38), mat);
           const top = new THREE.Mesh(blockGeo(0.22, 0.18, 0.22), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
@@ -3292,7 +3454,7 @@
       spawnWorldItem({ id: 'phone', sync: true, name: 'Celular', icon: '📱', desc: 'Para gravar dancinhas no TikTok!', isKey: false, color: '#ec4899', emissive: '#831843', x: phoneSpot.x, z: phoneSpot.z });
       spawnWorldItem({ id: 'gem', sync: true, name: 'Cristal', icon: '💎', desc: 'Cristal raro no jardim da fonte!', isKey: false, color: '#22d3ee', emissive: '#0e7490', x: gemSpot.x, z: gemSpot.z, yBase: 0.82 });
       spawnWorldItem({ id: 'trophy', sync: true, name: 'Troféu', icon: '🏆', desc: 'Vocês atravessaram a mansão-labirinto!', isKey: false, color: '#facc15', emissive: '#a16207', x: exitRoom.cx - 1.8, z: exitRoom.cz + 2.35 });
-      spawnWorldItem({ id: 'bone', sync: true, name: 'Ossinho', icon: '🦴', desc: 'Para amansar o Pirata lobo à noite!', isKey: false, color: '#f5f5f4', emissive: '#78716c', x: exitRoom.cx + 1.8, z: exitRoom.cz + 2.35 });
+      spawnWorldItem({ id: 'bone', sync: true, name: 'Ossinho', icon: '🦴', desc: 'Para amansar o Pirata lobo à noite!', isKey: false, color: '#fde68a', emissive: '#a97c50', x: exitRoom.cx + 1.8, z: exitRoom.cz + 2.35 });
 
       // Ossos novos (locais): espalhados para amansar o lobo
       const boneDefs = [
@@ -3308,7 +3470,7 @@
       boneDefs.forEach((spot, i) => spawnWorldItem({
         id: 'bone_' + (i + 1), sync: false, name: 'Ossinho', icon: '🦴',
         desc: 'Para amansar o Pirata lobo à noite!', isKey: false,
-        color: '#f5f5f4', emissive: '#78716c', x: spot.x, z: spot.z, yBase: spot.yBase || 0,
+        color: '#fde68a', emissive: '#a97c50', x: spot.x, z: spot.z, yBase: spot.yBase || 0,
       }));
       // Tesouros locais para encher as mochilas grandes
       const localTreasures = [
@@ -3788,12 +3950,14 @@
       const timeLabel = document.getElementById('time-label');
       const phaseLabel = document.getElementById('phase-label');
       const phaseFill = document.getElementById('phase-fill');
+      const phasePill = document.getElementById('phase-pill');
       const btnCam = document.getElementById('btn-cam');
       const btnSound = document.getElementById('btn-sound');
       const soundLabel = document.getElementById('sound-label');
       const btnReset = document.getElementById('btn-reset');
       const btnPet = document.getElementById('btn-pet');
       const petIcon = document.getElementById('pet-icon');
+      const petBadge = document.getElementById('pet-badge');
       const btnPeace = document.getElementById('btn-peace');
       const peaceEmoji = document.getElementById('peace-emoji');
       const peaceLabel = document.getElementById('peace-label');
@@ -3935,75 +4099,216 @@
       // para funcionar mesmo sem o motor 3D. Aqui só o som do clique.
       btnSettings.addEventListener('click', () => { ensureAudio(); sfxClick(); });
 
-      // ---- Mapa: só abre pelo item guardado na mochila ----
+      // ---- Mapa: pequeno no canto, só abre pelo item da mochila ----
+      // Toque amplia (ancorado no canto), toque de novo diminui, ✕ fecha.
+      // Ele não pausa o jogo: dá para andar com o mapa aberto.
+      let mapExpanded = false;
+      let lastMapDraw = 0;
+      const mapExpandHint = document.getElementById('map-expand-hint');
+      function setMapExpanded(on) {
+        mapExpanded = on;
+        minimapWrap.classList.toggle('expanded', on);
+        if (mapExpandHint) mapExpandHint.textContent = on ? 'toque no mapa para diminuir' : 'toque no mapa para ampliar';
+      }
       window.__openMapFromBackpack = function () {
         mapOpen = true;
+        setMapExpanded(false);
         minimapWrap.classList.remove('hidden');
-        drawMinimap(chars[activeId].root.position.x, chars[activeId].root.position.z);
+        drawMinimap(chars[activeId].root.position.x, chars[activeId].root.position.z, true);
       };
-      document.getElementById('btn-map-close').addEventListener('click', () => {
+      document.getElementById('btn-map-close').addEventListener('click', (e) => {
+        e.stopPropagation();
+        ensureAudio(); sfxClick();
         mapOpen = false;
+        setMapExpanded(false);
         minimapWrap.classList.add('hidden');
       });
-      function drawMinimap(px, pz) {
+      minimapWrap.addEventListener('click', (e) => {
+        if (e.target.closest('#btn-map-close')) return;
+        ensureAudio(); sfxClick();
+        setMapExpanded(!mapExpanded);
+        drawMinimap(chars[activeId].root.position.x, chars[activeId].root.position.z, true);
+      });
+      function drawMinimap(px, pz, force) {
         if (!mapOpen) return;
-        const W = minimapCanvas.width, H = minimapCanvas.height;
-        const cs = W / MAZE_N;
+        const now = performance.now();
+        if (!force && now - lastMapDraw < 90) return;
+        lastMapDraw = now;
+        const W = 330, H = 330, cs = W / MAZE_N;
+        mCtx.setTransform(2, 0, 0, 2, 0, 0);
         const yOf = (gz) => (MAZE_N - 1 - gz) * cs;
-        mCtx.fillStyle = '#e9d8ae';
+        const roundRect = (x, y, w, h, r) => {
+          mCtx.beginPath();
+          mCtx.moveTo(x + r, y);
+          mCtx.arcTo(x + w, y, x + w, y + h, r);
+          mCtx.arcTo(x + w, y + h, x, y + h, r);
+          mCtx.arcTo(x, y + h, x, y, r);
+          mCtx.arcTo(x, y, x + w, y, r);
+          mCtx.closePath();
+        };
+        // Fundo de pergaminho e corredores claros
+        mCtx.fillStyle = '#cdb083';
         mCtx.fillRect(0, 0, W, H);
-        roomList.forEach((room) => {
-          mCtx.fillStyle = room.color;
-          mCtx.fillRect(room.gx * cs, yOf(room.gz + 2), room.w * cs, room.d * cs);
-        });
-        exploredCells.forEach((key) => {
-          const [gx, gz] = key.split(',').map(Number);
-          mCtx.fillStyle = 'rgba(168,85,247,0.30)';
-          mCtx.fillRect(gx * cs, yOf(gz), cs, cs);
-        });
-        mCtx.strokeStyle = '#292524';
-        mCtx.lineWidth = 1.7;
-        mCtx.beginPath();
+        mCtx.fillStyle = '#f6ead0';
         for (let gz = 0; gz < MAZE_N; gz++) for (let gx = 0; gx < MAZE_N; gx++) {
-          const c = mazeGrid[gz][gx];
-          const x = gx * cs, y = yOf(gz);
-          if (c.N) { mCtx.moveTo(x, y); mCtx.lineTo(x + cs, y); }
-          if (c.S) { mCtx.moveTo(x, y + cs); mCtx.lineTo(x + cs, y + cs); }
-          if (c.W) { mCtx.moveTo(x, y); mCtx.lineTo(x, y + cs); }
-          if (c.E) { mCtx.moveTo(x + cs, y); mCtx.lineTo(x + cs, y + cs); }
+          if (isCorridorCell(gx, gz)) mCtx.fillRect(gx * cs, yOf(gz), cs + 0.5, cs + 0.5);
+        }
+        // Cômodos como blocos de cor bem separados
+        const MAP_COLORS = {
+          bed: '#a78bfa', closet: '#f472b6', bath: '#38bdf8', hall: '#f87171',
+          living: '#fb923c', kitchen: '#fbbf24', library: '#60a5fa', dining: '#f59e0b',
+          garden: '#4ade80', gardenSmall: '#86efac', billiard: '#b91c1c', pool: '#22d3ee',
+          laundry: '#7dd3fc', storage: '#a8a29e', exitHall: '#facc15',
+        };
+        roomList.forEach((room) => {
+          roundRect(room.gx * cs + 1.5, yOf(room.gz + 2) + 1.5, room.w * cs - 3, room.d * cs - 3, 5);
+          mCtx.fillStyle = MAP_COLORS[room.type] || room.color;
+          mCtx.fill();
+        });
+        // Onde você já passou fica mais claro
+        mCtx.fillStyle = 'rgba(255,255,255,0.22)';
+        exploredCells.forEach((key) => {
+          const parts = key.split(',');
+          mCtx.fillRect(Number(parts[0]) * cs, yOf(Number(parts[1])), cs, cs);
+        });
+        // Paredes grossas em trechos longos (sem grade fina)
+        mCtx.strokeStyle = '#33261a';
+        mCtx.lineWidth = 3.4;
+        mCtx.lineCap = 'butt';
+        mCtx.beginPath();
+        for (let bz = 0; bz <= MAZE_N; bz++) {
+          let runStart = -1;
+          for (let gx = 0; gx <= MAZE_N; gx++) {
+            let wall = false;
+            if (gx < MAZE_N) wall = bz === 0 ? mazeGrid[0][gx].S : bz === MAZE_N ? mazeGrid[MAZE_N - 1][gx].N : mazeGrid[bz - 1][gx].N;
+            if (wall && runStart < 0) runStart = gx;
+            if (!wall && runStart >= 0) {
+              mCtx.moveTo(runStart * cs, H - bz * cs);
+              mCtx.lineTo(gx * cs, H - bz * cs);
+              runStart = -1;
+            }
+          }
+        }
+        for (let bx = 0; bx <= MAZE_N; bx++) {
+          let runStart = -1;
+          for (let gz = 0; gz <= MAZE_N; gz++) {
+            let wall = false;
+            if (gz < MAZE_N) wall = bx === 0 ? mazeGrid[gz][0].W : bx === MAZE_N ? mazeGrid[gz][MAZE_N - 1].E : mazeGrid[gz][bx - 1].E;
+            if (wall && runStart < 0) runStart = gz;
+            if (!wall && runStart >= 0) {
+              mCtx.moveTo(bx * cs, H - runStart * cs);
+              mCtx.lineTo(bx * cs, H - gz * cs);
+              runStart = -1;
+            }
+          }
         }
         mCtx.stroke();
-        mCtx.fillStyle = '#14532d';
-        mCtx.font = '900 11px Arial';
-        mCtx.textAlign = 'left';
-        mCtx.fillText('ENTRADA', 4, 12);
-        mCtx.textAlign = 'center';
-        mCtx.fillStyle = '#92400e';
-        mCtx.fillText('SAÍDA', 17.5 * cs, H - 5);
-        mCtx.fillStyle = '#166534';
-        mCtx.fillText('⛲', (gardenRoom.gx + 1.5) * cs, yOf(gardenRoom.gz + 1) + 4);
-        mCtx.fillText('🎱', (billiardRoom.gx + 1.5) * cs, yOf(billiardRoom.gz + 1) + 4);
-        mCtx.fillStyle = '#be185d';
-        mCtx.fillText('🪞', (closetRoom.gx + 1.5) * cs, yOf(closetRoom.gz + 1) + 4);
+        mCtx.lineWidth = 3;
+        mCtx.strokeRect(1.5, 1.5, W - 3, H - 3);
+        // Portas trancadas
         mazeDoors.forEach((d) => {
           if (d.open) return;
-          const dx = ((d.x + MAZE_HALF) / (MAZE_N * CELL)) * W;
-          const dzFrac = (MAZE_FRONT_Z - d.z) / (MAZE_N * CELL);
+          const dx = Math.max(9, Math.min(W - 9, ((d.x + MAZE_HALF) / (MAZE_N * CELL)) * W));
+          const dy = Math.max(9, Math.min(H - 9, (1 - (MAZE_FRONT_Z - d.z) / (MAZE_N * CELL)) * H));
+          roundRect(dx - 7.5, dy - 7.5, 15, 15, 4);
           mCtx.fillStyle = d.id === 'blue' ? '#2563eb' : d.id === 'gold' ? '#f59e0b' : '#166534';
-          mCtx.fillRect(dx - 4, (1 - dzFrac) * H - 4, 8, 8);
-        });
-        const dot = (wx, wz, color, r) => {
-          const gx = (wx + MAZE_HALF) / CELL;
-          const gz = (MAZE_FRONT_Z - wz) / CELL;
-          if (gx < -1 || gx > MAZE_N + 1 || gz < -1 || gz > MAZE_N + 1) return;
-          mCtx.fillStyle = color;
-          mCtx.beginPath();
-          mCtx.arc(gx * cs, (MAZE_N - gz) * cs, r, 0, Math.PI * 2);
           mCtx.fill();
-          mCtx.strokeStyle = '#ffffff'; mCtx.lineWidth = 1.6; mCtx.stroke();
+          mCtx.strokeStyle = '#ffffff'; mCtx.lineWidth = 2; mCtx.stroke();
+          mCtx.fillStyle = '#ffffff';
+          mCtx.beginPath(); mCtx.arc(dx, dy - 1.5, 2.4, 0, Math.PI * 2); mCtx.fill();
+          mCtx.fillRect(dx - 1.1, dy - 0.5, 2.2, 4.5);
+        });
+        // Símbolos grandes: entrada, saída, jardim, bilhar e closet
+        const badge = (cx, cy, r, bg) => {
+          mCtx.fillStyle = 'rgba(0,0,0,0.25)';
+          mCtx.beginPath(); mCtx.arc(cx, cy + 1.5, r, 0, Math.PI * 2); mCtx.fill();
+          mCtx.fillStyle = bg;
+          mCtx.beginPath(); mCtx.arc(cx, cy, r, 0, Math.PI * 2); mCtx.fill();
+          mCtx.strokeStyle = '#ffffff'; mCtx.lineWidth = 2.4; mCtx.stroke();
         };
-        dot(pirataRoot.position.x, pirataRoot.position.z, '#b45309', 4);
-        dot(px, pz, '#e879f9', 5);
+        const roomCenter = (room) => [(room.gx + 1.5) * cs, yOf(room.gz + 1) + cs / 2];
+        // Entrada: seta verde para baixo
+        badge(1.5 * cs, 16, 11.5, '#16a34a');
+        mCtx.fillStyle = '#ffffff';
+        mCtx.fillRect(1.5 * cs - 2.2, 9.5, 4.4, 7);
+        mCtx.beginPath();
+        mCtx.moveTo(1.5 * cs - 6, 15.5); mCtx.lineTo(1.5 * cs + 6, 15.5); mCtx.lineTo(1.5 * cs, 23);
+        mCtx.closePath(); mCtx.fill();
+        // Saída: estrela dourada
+        badge(17.5 * cs, H - 16, 11.5, '#f59e0b');
+        mCtx.fillStyle = '#ffffff';
+        mCtx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const ang = -Math.PI / 2 + i * Math.PI / 5;
+          const rr = i % 2 === 0 ? 7.4 : 3.1;
+          const sx = 17.5 * cs + Math.cos(ang) * rr;
+          const sy = H - 16 + Math.sin(ang) * rr;
+          if (i === 0) mCtx.moveTo(sx, sy); else mCtx.lineTo(sx, sy);
+        }
+        mCtx.closePath(); mCtx.fill();
+        // Jardim da fonte: gota azul
+        const gardenC = roomCenter(gardenRoom);
+        badge(gardenC[0], gardenC[1], 11.5, '#0284c7');
+        mCtx.fillStyle = '#ffffff';
+        mCtx.beginPath();
+        mCtx.moveTo(gardenC[0], gardenC[1] - 7);
+        mCtx.bezierCurveTo(gardenC[0] + 5.5, gardenC[1] - 0.5, gardenC[0] + 5, gardenC[1] + 3, gardenC[0] + 4.2, gardenC[1] + 4.6);
+        mCtx.arc(gardenC[0], gardenC[1] + 3.2, 4.4, 0.35, Math.PI - 0.35, false);
+        mCtx.bezierCurveTo(gardenC[0] - 5, gardenC[1] + 3, gardenC[0] - 5.5, gardenC[1] - 0.5, gardenC[0], gardenC[1] - 7);
+        mCtx.closePath(); mCtx.fill();
+        // Bilhar: bola 8
+        const billiardC = roomCenter(billiardRoom);
+        badge(billiardC[0], billiardC[1], 11.5, '#ffffff');
+        mCtx.fillStyle = '#111827';
+        mCtx.beginPath(); mCtx.arc(billiardC[0], billiardC[1], 7, 0, Math.PI * 2); mCtx.fill();
+        mCtx.fillStyle = '#ffffff';
+        mCtx.font = '900 9px Arial'; mCtx.textAlign = 'center'; mCtx.textBaseline = 'middle';
+        mCtx.fillText('8', billiardC[0], billiardC[1] + 0.5);
+        // Closet: espelho
+        const closetC = roomCenter(closetRoom);
+        badge(closetC[0], closetC[1], 11, '#be185d');
+        mCtx.strokeStyle = '#ffffff'; mCtx.lineWidth = 2.2;
+        roundRect(closetC[0] - 4.5, closetC[1] - 6.5, 9, 11, 4);
+        mCtx.stroke();
+        mCtx.beginPath();
+        mCtx.moveTo(closetC[0], closetC[1] + 4.5); mCtx.lineTo(closetC[0], closetC[1] + 7.5);
+        mCtx.moveTo(closetC[0] - 3.5, closetC[1] + 7.5); mCtx.lineTo(closetC[0] + 3.5, closetC[1] + 7.5);
+        mCtx.stroke();
+        if (mapExpanded) {
+          mCtx.font = '900 11px Arial'; mCtx.textBaseline = 'middle';
+          mCtx.lineWidth = 3.5; mCtx.strokeStyle = 'rgba(255,255,255,0.9)';
+          mCtx.textAlign = 'left';
+          mCtx.strokeText('ENTRADA', 31, 16);
+          mCtx.fillStyle = '#14532d'; mCtx.fillText('ENTRADA', 31, 16);
+          mCtx.textAlign = 'center';
+          mCtx.strokeText('SAÍDA', 17.5 * cs, H - 36);
+          mCtx.fillStyle = '#92400e'; mCtx.fillText('SAÍDA', 17.5 * cs, H - 36);
+        }
+        // Pirata e você (presos na borda quando estão fora da mansão)
+        const toMap = (wx, wz) => {
+          const gx = Math.max(1.9, Math.min(MAZE_N - 1.9, (wx + MAZE_HALF) / CELL));
+          const gz = Math.max(1.9, Math.min(MAZE_N - 1.9, (MAZE_FRONT_Z - wz) / CELL));
+          return [gx * cs, (MAZE_N - gz) * cs];
+        };
+        const pirataXY = toMap(pirataRoot.position.x, pirataRoot.position.z);
+        mCtx.fillStyle = pirataState.wolf ? '#4b5563' : '#b45309';
+        mCtx.beginPath(); mCtx.arc(pirataXY[0], pirataXY[1], 5.5, 0, Math.PI * 2); mCtx.fill();
+        mCtx.strokeStyle = '#ffffff'; mCtx.lineWidth = 2; mCtx.stroke();
+        const me = toMap(px, pz);
+        const rot = chars[activeId].root.rotation.y;
+        const dirX = Math.sin(rot), dirY = Math.cos(rot);
+        mCtx.fillStyle = 'rgba(232,121,249,0.35)';
+        mCtx.beginPath(); mCtx.arc(me[0], me[1], 10.5 + Math.sin(now / 280) * 1.8, 0, Math.PI * 2); mCtx.fill();
+        mCtx.fillStyle = '#e879f9';
+        mCtx.strokeStyle = '#ffffff'; mCtx.lineWidth = 1.8;
+        mCtx.beginPath();
+        mCtx.moveTo(me[0] + dirX * 15.5, me[1] + dirY * 15.5);
+        mCtx.lineTo(me[0] - dirY * 6.5 - dirX * 2, me[1] + dirX * 6.5 - dirY * 2);
+        mCtx.lineTo(me[0] + dirY * 6.5 - dirX * 2, me[1] - dirX * 6.5 - dirY * 2);
+        mCtx.closePath(); mCtx.fill(); mCtx.stroke();
+        mCtx.fillStyle = '#d946ef';
+        mCtx.beginPath(); mCtx.arc(me[0], me[1], 6.5, 0, Math.PI * 2); mCtx.fill();
+        mCtx.strokeStyle = '#ffffff'; mCtx.lineWidth = 2.5; mCtx.stroke();
       }
 
       // ---- Novidades e área do desenvolvedor ----
@@ -4102,6 +4407,7 @@
       function onPhaseChange(index) {
         const phase = PHASES[index];
         phaseLabel.textContent = phase.icon + ' ' + phase.name;
+        if (phasePill) phasePill.className = 'pill phase-pill phase-' + ['dia', 'tarde', 'noite', 'amanhecer'][index];
         timeLabel.textContent = phase.icon + ' ' + phase.name;
         if (window.__gameLog) window.__gameLog('info', 'Período: ' + phase.name);
         if (index === 1) showToast('🌅 Tarde: os bichos da noite começam a aparecer...', 3600);
@@ -4134,12 +4440,13 @@
           phaseFill.style.width = Math.round((phaseElapsed / PHASES[phaseIndex].dur) * 100) + '%';
         }
       }
-      btnTime.addEventListener('click', () => {
-        ensureAudio(); sfxClick();
+      function showPhaseToast() {
         const remain = Math.max(0, Math.round(PHASES[phaseIndex].dur - phaseElapsed));
         const next = PHASES[(phaseIndex + 1) % PHASES.length];
         showToast(PHASES[phaseIndex].icon + ' ' + PHASES[phaseIndex].name + ' — ' + next.name.toLowerCase() + ' em ' + Math.floor(remain / 60) + 'min' + String(remain % 60).padStart(2, '0') + 's', 3200);
-      });
+      }
+      btnTime.addEventListener('click', () => { ensureAudio(); sfxClick(); showPhaseToast(); });
+      if (phasePill) phasePill.addEventListener('click', () => { ensureAudio(); sfxClick(); showPhaseToast(); });
       applyPalette();
       phaseLabel.textContent = '☀️ Dia';
       timeLabel.textContent = '☀️ Dia';
@@ -4166,8 +4473,20 @@
       });
 
       // ---- Pirata lobo ----
+      function updatePetButton() {
+        const wolf = pirataState.wolf;
+        const bones = boneCount(activeId);
+        btnPet.classList.toggle('wolf', wolf);
+        petIcon.innerHTML = wolf ? BONE_SVG : '🐾';
+        btnPet.title = wolf ? 'Entregar osso ao Pirata lobo' : 'Chamar / fazer carinho no Pirata';
+        if (petBadge) {
+          petBadge.textContent = '×' + bones;
+          petBadge.classList.toggle('hidden', !(wolf && bones > 0));
+        }
+      }
+      window.__updatePetButton = updatePetButton;
       function setWolf(on) {
-        if (pirataState.wolf === on) { petIcon.textContent = on ? '🦴' : '🐾'; return; }
+        if (pirataState.wolf === on) { updatePetButton(); return; }
         pirataState.wolf = on;
         pirataState.tamed = false;
         pirataState.bonesGiven = 0;
@@ -4178,7 +4497,7 @@
         whiteFur.color.set(on ? '#6b7280' : '#f4f2ee');
         caramelFur.color.set(on ? '#374151' : '#b56a35');
         pirataState.tagEl.querySelector('.npc-name').textContent = on ? 'Pirata Lobo 🐺' : 'Pirata 🐾';
-        petIcon.textContent = on ? '🦴' : '🐾';
+        updatePetButton();
         showBubble(pirataState, on ? 'Auuuu! 🌕🐺' : 'Au au! 🐾', 3.0);
         spawnBurst(pirataRoot.position.clone().add(new THREE.Vector3(0, 1.0, 0)), on ? '#6b7280' : '#ff80ab', 16);
         if (window.__gameLog) window.__gameLog('info', on ? 'Pirata virou lobo' : 'Pirata voltou ao normal');
@@ -5638,7 +5957,7 @@
           <span class="q-icone" aria-hidden="true">🏡</span>
           <h1 id="quintal-titulo">QUINTAL</h1>
           <p class="q-subtitulo">
-            Versão 2.0 Mansão — entrada no canto superior esquerdo, saída embaixo no centro.
+            Versão 2.1 · Mansão — entrada no canto superior esquerdo, saída embaixo no centro.
           </p>
         </div>
 
@@ -5672,7 +5991,17 @@
         </p>
 
         <div class="q-secao">
-          <h3>🏰 Versão 2.0 — Mansão (atual)</h3>
+          <h3>🗺️ Versão 2.1 — Mapa no canto e visual novo (atual)</h3>
+          <ul>
+            <li>Mapa pequeno e semitransparente no canto: dá para andar com ele aberto. Toque para ampliar, toque de novo para diminuir.</li>
+            <li>Paredes grossas e símbolos grandes: você, entrada, saída, jardim, bilhar e closet.</li>
+            <li>Osso com forma de osso de verdade, na mochila e no botão de entregar.</li>
+            <li>Mochila, closet, botões e indicador de dia/noite redesenhados.</li>
+          </ul>
+        </div>
+
+        <div class="q-secao">
+          <h3>🏰 Versão 2.0 — Mansão</h3>
           <ul>
             <li>Mansão como a foto: entrada no canto superior esquerdo, saída embaixo no centro, jardim com fonte e sala de bilhar.</li>
             <li>Cômodos quadrados de verdade, escadas, desníveis e móveis para subir em cima.</li>
